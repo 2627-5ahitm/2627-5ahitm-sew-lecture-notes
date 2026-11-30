@@ -61,6 +61,70 @@ Die einzelnen Zeilen müssen in oo-Sprachen in Objekte umgewandelt werden.
 ** OR-Mapper wie JPA, EntityFramework, ... gibt bereits Objekte zurück. Dabei wird (in Java) JDBC verwendet.
 
 
+== 2026-10-12
+
+
+== 2026-11-30
+
+=== MQTT
+
+* erläutere MQTT (inkl. Service-Levels und Last Will)
+* Erstelle Beispiele mit Quarkusals Client und Server
+
+
+
+=== 1. Was die Schüler üben sollten
+
+==== MQTT (mit dynamischen Topics)
+* *Grundlagen:* Verbindung zu einem Broker (z. B. Mosquitto via Dev Services / Docker) mit `quarkus-messaging-mqtt`.
+* *Subscriber & Publisher:* Nachrichten über `@Incoming` empfangen und über `@Outgoing` bzw. `Emitter<T>` senden.
+* *Dynamische Topics (Publishing):* Statt eines statischen Topics in der `application.properties` das Ziel-Topic zur Laufzeit über `SendingMqttMessageMetadata` (als `Message.of(payload).addMetadata(...)`) setzen — z. B. `sensors/\{roomId}/temperature`.
+* *Dynamische Topics (Subscribing):* Mit MQTT-Wildcards (`+` für eine Ebene, `#` für mehrere Ebenen) abonnieren und das tatsächliche Topic der eingehenden Nachricht aus den `ReceivingMqttMessageMetadata` auslesen.
+* *QoS & Retained Messages:* Unterschied zwischen QoS 0, 1 und 2 sowie `retain = true` für Statusmeldungen praktisch testen.
+
+==== GraphQL
+* *Code-First-Ansatz:* APIs mit `quarkus-smallrye-graphql` über `@GraphQLApi`, `@Query` und `@Mutation` definieren.
+* *Over-fetching & Under-fetching vermeiden:* Verschachtelte Objekte und Relationen gezielt abfragen; mit `@Source` Felder erst bei Bedarf nachladen (Lazy Loading / N+1-Problem thematisieren).
+* *Error Handling & Validation:* Umgang mit partiellen Antworten (Daten + `errors`-Array) und Bean Validation.
+* *Subscriptions (optional als Brücke zu Echtzeit):* Live-Updates via `@Subscription` und Mutiny `Multi<T>` über WebSockets ausliefern.
+* *Testen:* Schema-Introspektion und Abfragen direkt in der eingebauten GraphiQL-UI (`/q/graphql-ui/`).
+
+==== WebSockets (WS)
+* *Bidirektionale Kommunikation:* Einsatz von `quarkus-websockets-next` mit `@WebSocket(path = "/chat/\{room}")`.
+* *Lifecycle & Messaging:* Callbacks `@OnOpen`, `@OnTextMessage` und `@OnClose` implementieren; automatische JSON-Serialisierung/Deserialisierung von Java Records/DTOs nutzen.
+* *Connection-Management & Broadcast:* `WebSocketConnection` und `OpenConnections` injizieren, um Nachrichten gezielt an einzelne Clients, bestimmte Räume (`@PathParam`) oder per `broadcast = true` an alle zu senden.
+* *Architektur-Vergleich:* Wann lohnt sich Full-Duplex (Chat, kollaborative Tools, Gaming) gegenüber reinem Server-Push?
+
+==== Server-Sent Events (SSE)
+* *Unidirektionaler Server-Push:* Mit `quarkus-rest` einen Endpoint mit `@Produces(MediaType.SERVER_SENT_EVENTS)` und `@RestStreamElementType(MediaType.APPLICATION_JSON)` bauen.
+* *Reaktive Streams:* Rückgabe eines `Multi<T>` (Mutiny), z. B. kombiniert mit `BroadcastProcessor` oder einem periodischen `Multi.createFrom().ticks()` — ideal als Live-Dashboard für eingehende MQTT-Sensordaten.
+* *Client-Anbindung:* Konsumieren des Streams im Browser über die native `EventSource`-API (inkl. automatischem Reconnect).
+
+=== 2. Neuerungen in Quarkus (Stand 2025/2026)
+
+In den letzten Releases (bis hin zu den aktuellen LTS-Linien 3.33 / 3.40) hat sich vor allem bei den Extensions und APIs einiges vereinfacht:
+
+* *WebSockets Next ist der Standard:* Die ältere Extension `quarkus-websockets` (basierend auf Jakarta WebSocket / JSR 356) gilt als Legacy. *`quarkus-websockets-next`* bietet eine deutlich schlankere, deklarative API, automatisches JSON-Mapping, nativen Mutiny-Support (`Uni`/`Multi`), `@RunOnVirtualThread` für blockierende Aufrufe sowie eine eigene Client-API (`@WebSocketClient`).
+* *Neue Artifact-ID bei MQTT:* Die Extension wurde von `quarkus-smallrye-reactive-messaging-mqtt` auf *`quarkus-messaging-mqtt`* umbenannt/konsolidiert. Für neue Projekte unbedingt die neue ID verwenden.
+* *REST & SSE:* `quarkus-resteasy-reactive` heißt schon länger nur noch *`quarkus-rest`*. SSE funktioniert dort out-of-the-box mit Mutiny `Multi<T>` ohne alte JAX-RS `SseEventSink`-Boilerplate.
+* *SmallRye GraphQL:* Neben stabilen Subscriptions über WebSockets gibt es die Option, zur Build-Zeit einen typisierten JavaScript-Client direkt mitgenerieren zu lassen (`quarkus.smallrye-graphql.js-client.enabled=true`), was für schnelle Frontend-Demos im Unterricht praktisch ist.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
