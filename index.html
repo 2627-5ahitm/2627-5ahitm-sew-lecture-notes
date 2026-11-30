@@ -451,7 +451,7 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <div class="details">
 <span id="author" class="author">Thomas Stütz</span><br>
 <span id="revnumber">version 1.0.0,</span>
-<span id="revdate">2026-10-05</span>
+<span id="revdate">2026-11-30</span>
 <br><span id="revremark">Lecture Notes for Courses at HTL Leonding</span>
 </div>
 <div id="toc" class="toc2">
@@ -462,6 +462,14 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <li><a href="#_2026_10_05">3. 2026-10-05</a>
 <ul class="sectlevel2">
 <li><a href="#_datenbankzugriff">3.1. Datenbankzugriff</a></li>
+</ul>
+</li>
+<li><a href="#_2026_10_12">4. 2026-10-12</a></li>
+<li><a href="#_2026_11_30">5. 2026-11-30</a>
+<ul class="sectlevel2">
+<li><a href="#_mqtt">5.1. MQTT</a></li>
+<li><a href="#_1_was_die_schüler_üben_sollten">5.2. 1. Was die Schüler üben sollten</a></li>
+<li><a href="#_2_neuerungen_in_quarkus_stand_20252026">5.3. 2. Neuerungen in Quarkus (Stand 2025/2026)</a></li>
 </ul>
 </li>
 </ul>
@@ -595,11 +603,139 @@ Die einzelnen Zeilen müssen in oo-Sprachen in Objekte umgewandelt werden.</p>
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_2026_10_12"><a class="anchor" href="#_2026_10_12"></a>4. 2026-10-12</h2>
+<div class="sectionbody">
+
+</div>
+</div>
+<div class="sect1">
+<h2 id="_2026_11_30"><a class="anchor" href="#_2026_11_30"></a>5. 2026-11-30</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_mqtt"><a class="anchor" href="#_mqtt"></a>5.1. MQTT</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>erläutere MQTT (inkl. Service-Levels und Last Will)</p>
+</li>
+<li>
+<p>Erstelle Beispiele mit Quarkusals Client und Server</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_1_was_die_schüler_üben_sollten"><a class="anchor" href="#_1_was_die_schüler_üben_sollten"></a>5.2. 1. Was die Schüler üben sollten</h3>
+<div class="sect3">
+<h4 id="_mqtt_mit_dynamischen_topics"><a class="anchor" href="#_mqtt_mit_dynamischen_topics"></a>5.2.1. MQTT (mit dynamischen Topics)</h4>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Grundlagen:</strong> Verbindung zu einem Broker (z. B. Mosquitto via Dev Services / Docker) mit <code>quarkus-messaging-mqtt</code>.</p>
+</li>
+<li>
+<p><strong>Subscriber &amp; Publisher:</strong> Nachrichten über <code>@Incoming</code> empfangen und über <code>@Outgoing</code> bzw. <code>Emitter&lt;T&gt;</code> senden.</p>
+</li>
+<li>
+<p><strong>Dynamische Topics (Publishing):</strong> Statt eines statischen Topics in der <code>application.properties</code> das Ziel-Topic zur Laufzeit über <code>SendingMqttMessageMetadata</code> (als <code>Message.of(payload).addMetadata(&#8230;&#8203;)</code>) setzen — z. B. <code>sensors/{roomId}/temperature</code>.</p>
+</li>
+<li>
+<p><strong>Dynamische Topics (Subscribing):</strong> Mit MQTT-Wildcards (<code>+</code> für eine Ebene, <code>#</code> für mehrere Ebenen) abonnieren und das tatsächliche Topic der eingehenden Nachricht aus den <code>ReceivingMqttMessageMetadata</code> auslesen.</p>
+</li>
+<li>
+<p><strong>QoS &amp; Retained Messages:</strong> Unterschied zwischen QoS 0, 1 und 2 sowie <code>retain = true</code> für Statusmeldungen praktisch testen.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_graphql"><a class="anchor" href="#_graphql"></a>5.2.2. GraphQL</h4>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Code-First-Ansatz:</strong> APIs mit <code>quarkus-smallrye-graphql</code> über <code>@GraphQLApi</code>, <code>@Query</code> und <code>@Mutation</code> definieren.</p>
+</li>
+<li>
+<p><strong>Over-fetching &amp; Under-fetching vermeiden:</strong> Verschachtelte Objekte und Relationen gezielt abfragen; mit <code>@Source</code> Felder erst bei Bedarf nachladen (Lazy Loading / N+1-Problem thematisieren).</p>
+</li>
+<li>
+<p><strong>Error Handling &amp; Validation:</strong> Umgang mit partiellen Antworten (Daten + <code>errors</code>-Array) und Bean Validation.</p>
+</li>
+<li>
+<p><strong>Subscriptions (optional als Brücke zu Echtzeit):</strong> Live-Updates via <code>@Subscription</code> und Mutiny <code>Multi&lt;T&gt;</code> über WebSockets ausliefern.</p>
+</li>
+<li>
+<p><strong>Testen:</strong> Schema-Introspektion und Abfragen direkt in der eingebauten GraphiQL-UI (<code>/q/graphql-ui/</code>).</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_websockets_ws"><a class="anchor" href="#_websockets_ws"></a>5.2.3. WebSockets (WS)</h4>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Bidirektionale Kommunikation:</strong> Einsatz von <code>quarkus-websockets-next</code> mit <code>@WebSocket(path = "/chat/{room}")</code>.</p>
+</li>
+<li>
+<p><strong>Lifecycle &amp; Messaging:</strong> Callbacks <code>@OnOpen</code>, <code>@OnTextMessage</code> und <code>@OnClose</code> implementieren; automatische JSON-Serialisierung/Deserialisierung von Java Records/DTOs nutzen.</p>
+</li>
+<li>
+<p><strong>Connection-Management &amp; Broadcast:</strong> <code>WebSocketConnection</code> und <code>OpenConnections</code> injizieren, um Nachrichten gezielt an einzelne Clients, bestimmte Räume (<code>@PathParam</code>) oder per <code>broadcast = true</code> an alle zu senden.</p>
+</li>
+<li>
+<p><strong>Architektur-Vergleich:</strong> Wann lohnt sich Full-Duplex (Chat, kollaborative Tools, Gaming) gegenüber reinem Server-Push?</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_server_sent_events_sse"><a class="anchor" href="#_server_sent_events_sse"></a>5.2.4. Server-Sent Events (SSE)</h4>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Unidirektionaler Server-Push:</strong> Mit <code>quarkus-rest</code> einen Endpoint mit <code>@Produces(MediaType.SERVER_SENT_EVENTS)</code> und <code>@RestStreamElementType(MediaType.APPLICATION_JSON)</code> bauen.</p>
+</li>
+<li>
+<p><strong>Reaktive Streams:</strong> Rückgabe eines <code>Multi&lt;T&gt;</code> (Mutiny), z. B. kombiniert mit <code>BroadcastProcessor</code> oder einem periodischen <code>Multi.createFrom().ticks()</code> — ideal als Live-Dashboard für eingehende MQTT-Sensordaten.</p>
+</li>
+<li>
+<p><strong>Client-Anbindung:</strong> Konsumieren des Streams im Browser über die native <code>EventSource</code>-API (inkl. automatischem Reconnect).</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_2_neuerungen_in_quarkus_stand_20252026"><a class="anchor" href="#_2_neuerungen_in_quarkus_stand_20252026"></a>5.3. 2. Neuerungen in Quarkus (Stand 2025/2026)</h3>
+<div class="paragraph">
+<p>In den letzten Releases (bis hin zu den aktuellen LTS-Linien 3.33 / 3.40) hat sich vor allem bei den Extensions und APIs einiges vereinfacht:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>WebSockets Next ist der Standard:</strong> Die ältere Extension <code>quarkus-websockets</code> (basierend auf Jakarta WebSocket / JSR 356) gilt als Legacy. <strong><code>quarkus-websockets-next</code></strong> bietet eine deutlich schlankere, deklarative API, automatisches JSON-Mapping, nativen Mutiny-Support (<code>Uni</code>/<code>Multi</code>), <code>@RunOnVirtualThread</code> für blockierende Aufrufe sowie eine eigene Client-API (<code>@WebSocketClient</code>).</p>
+</li>
+<li>
+<p><strong>Neue Artifact-ID bei MQTT:</strong> Die Extension wurde von <code>quarkus-smallrye-reactive-messaging-mqtt</code> auf <strong><code>quarkus-messaging-mqtt</code></strong> umbenannt/konsolidiert. Für neue Projekte unbedingt die neue ID verwenden.</p>
+</li>
+<li>
+<p><strong>REST &amp; SSE:</strong> <code>quarkus-resteasy-reactive</code> heißt schon länger nur noch <strong><code>quarkus-rest</code></strong>. SSE funktioniert dort out-of-the-box mit Mutiny <code>Multi&lt;T&gt;</code> ohne alte JAX-RS <code>SseEventSink</code>-Boilerplate.</p>
+</li>
+<li>
+<p><strong>SmallRye GraphQL:</strong> Neben stabilen Subscriptions über WebSockets gibt es die Option, zur Build-Zeit einen typisierten JavaScript-Client direkt mitgenerieren zu lassen (<code>quarkus.smallrye-graphql.js-client.enabled=true</code>), was für schnelle Frontend-Demos im Unterricht praktisch ist.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
 </div>
 <div id="footer">
 <div id="footer-text">
 Version 1.0.0<br>
-Last updated 2026-10-05 08:16:23 UTC
+Last updated 2026-11-30 10:43:43 UTC
 </div>
 </div>
 </body>
